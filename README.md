@@ -15,7 +15,8 @@ Telegram-бот для мониторинга объявлений iPhone на �
 
 ```
 avito-iphone-bot/
-├── bot.py              # Точка входа — запуск бота и мониторинга
+├── bot.py              # Точка входа — запуск только Telegram-бота
+├── web.py              # Веб-интерфейс + запуск бота и мониторинга
 ├── config.py           # Конфигурация (модели, регионы, настройки)
 ├── parser.py           # Парсер объявлений с Авито
 ├── database.py         # Работа с SQLite (подписки, просмотренные объявления)
@@ -113,7 +114,27 @@ cp .env.example .env
 python bot.py
 ```
 
-### Способ 2: Docker (рекомендуется для хостинга)
+### Способ 2: Запуск как сайт
+
+Веб-режим поднимает страницу управления на `http://localhost:8000`, а при наличии `BOT_TOKEN` параллельно запускает Telegram polling и мониторинг. Через сайт можно создавать и удалять подписки по Telegram `user_id`, а также вручную просматривать объявления.
+
+```bash
+# 1. Установить зависимости
+pip install -r requirements.txt
+
+# 2. Создать .env файл и указать BOT_TOKEN при необходимости
+cp .env.example .env
+
+# 3. Запустить веб-интерфейс
+python web.py
+
+# Открыть в браузере
+# http://localhost:8000
+```
+
+Если `BOT_TOKEN` не указан, сайт всё равно запустится, но Telegram-бот и рассылка уведомлений работать не будут.
+
+### Способ 3: Docker (рекомендуется для хостинга)
 
 ```bash
 # 1. Клонировать репозиторий
@@ -124,8 +145,11 @@ cd avito-iphone-bot
 cp .env.example .env
 # Отредактировать .env и вставить свой BOT_TOKEN
 
-# 3. Запустить
+# 3. Запустить сайт и бота
 docker-compose up -d --build
+
+# Открыть веб-интерфейс
+# http://localhost:8000
 
 # Посмотреть логи
 docker-compose logs -f
@@ -170,7 +194,7 @@ docker-compose down
 2. New → Background Worker
 3. Подключить GitHub-репозиторий
 4. Build Command: `pip install -r requirements.txt`
-5. Start Command: `python bot.py`
+5. Start Command: `python web.py`
 6. Указать переменные окружения
 
 ### Вариант 3: Oracle Cloud Free Tier (бесплатно навсегда)
@@ -215,6 +239,7 @@ Oracle предоставляет бесплатный VPS (1 CPU, 1 GB RAM):
 | `BOT_TOKEN` | Токен Telegram-бота | — (обязательно) |
 | `CHECK_INTERVAL` | Интервал проверки (сек) | 120 |
 | `DB_PATH` | Путь к БД | `bot_data.db` |
+| `PORT` | Порт веб-интерфейса | `8000` |
 
 ## 📄 Лицензия
 
